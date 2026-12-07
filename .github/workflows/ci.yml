@@ -58,6 +58,26 @@ jobs:
       - name: Run complete backend suite
         run: pytest tests/ -q -p no:randomly
 
+  backend-quality:
+    name: Backend lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      # Pinned to the same ruff the pre-commit hooks use, so CI and the local
+      # hooks cannot disagree about which rules are in force.
+      - name: Install pinned ruff
+        run: python -m pip install ruff==0.6.9
+      - name: Ruff lint
+        working-directory: backend
+        run: ruff check .
+      - name: Ruff format check
+        working-directory: backend
+        run: ruff format --check .
+
   frontend:
     name: Frontend lint, types, tests and build
     uses: eslam-aboutaleb/ci-workflows/.github/workflows/node.yml@0ca1c71bd05c307c9bc1f45349e10f4d2bec940e
